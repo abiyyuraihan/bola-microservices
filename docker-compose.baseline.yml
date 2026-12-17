@@ -1,0 +1,40 @@
+# Override untuk menjalankan baseline rentan (Konfigurasi A) berdampingan dengan sistem hardened.
+# Pakai:  docker compose -f docker-compose.yml -f docker-compose.baseline.yml up --build
+# BELUM DIUJI di Docker. Kode baseline di-mount dari folder lokal (tidak mengubah Dockerfile).
+services:
+  mysql:
+    volumes:
+      - ./vulnerable-baseline/init.sql:/docker-entrypoint-initdb.d/02-vulnerable-baseline.sql:ro
+
+  vuln-resource-service:
+    build: .
+    restart: unless-stopped
+    command: ["node", "vulnerable-baseline/src/resource-service.js"]
+    volumes:
+      - ./vulnerable-baseline:/app/vulnerable-baseline:ro
+    environment:
+      PORT: 4001
+      DB_HOST: mysql
+      DB_USER: vuln_svc
+      DB_PASSWORD: vuln_dev_pw
+      DB_NAME: vuln_db
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?isi di .env}
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  vuln-gateway:
+    build: .
+    restart: unless-stopped
+    command: ["node", "vulnerable-baseline/src/gateway.js"]
+    volumes:
+      - ./vulnerable-baseline:/app/vulnerable-baseline:ro
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      PORT: 4000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?isi di .env}
+      AUTH_SERVICE_URL: http://auth-service:3001
+      RESOURCE_SERVICE_URL: http://vuln-resource-service:4001
+    depends_on:
+      - auth-service
+      - vuln-resource-service

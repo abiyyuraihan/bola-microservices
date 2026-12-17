@@ -1,0 +1,44 @@
+# Menjalankan SELURUH eksperimen makalah di dalam Docker (tanpa memasang Node.js/XAMPP di laptop).
+#
+#   docker compose -f docker-compose.experiment.yml build
+#   docker compose -f docker-compose.experiment.yml run --rm experiment
+#   docker compose -f docker-compose.experiment.yml down
+#
+# - Memakai database MySQL 8.0 SENDIRI yang sementara (data di memori, hilang saat `down`),
+#   jadi data stack utama Anda tidak tersentuh dan tidak ada port yang bentrok (tidak ada port yang dipublish).
+# - Semua layanan (baseline rentan, hardened, policy, dst.) dijalankan oleh skrip di dalam container `experiment`.
+# - Hasil ditulis ke folder ./experiment-results di laptop Anda.
+# - Disarankan menghentikan stack utama (`docker compose down`) agar pengukuran latensi tidak terganggu.
+name: bola-experiment
+
+services:
+  mysql-exp:
+    image: mysql:8.0
+    command: ["--default-authentication-plugin=mysql_native_password"]
+    environment:
+      MYSQL_ROOT_PASSWORD: exp_root_pw
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -pexp_root_pw --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  experiment:
+    build: .
+    depends_on:
+      mysql-exp:
+        condition: service_healthy
+    working_dir: /app
+    command: ["node", "tools/run-experiment.js", "--yes", "--db-host", "mysql-exp", "--db-user", "root", "--db-password", "exp_root_pw"]
+    environment:
+      # Isi sesuai laptop Anda (muncul di kalimat lingkungan pada summary.md):
+      EXP_HOST_LABEL: "Advan Workplus"
+      EXP_HOST_RAM_GB: "16"        # RAM laptop sebenarnya (Settings > System > About: 16.0 GB, 15.2 GB usable)
+      EXP_HOST_OS: "Windows 11"    # sesuaikan jika berbeda (lihat Settings > System > About > Windows specifications)
+    volumes:
+      - ./tools:/app/tools:ro
+      - ./db:/app/db:ro
+      - ./vulnerable-baseline:/app/vulnerable-baseline:ro
+      - ./experiment-results:/app/experiment-results

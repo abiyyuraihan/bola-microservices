@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "target": "baseline",
+    "phase": "throttle",
+    "total": 2,
+    "attacksSucceeded": 2,
+    "errors": 0,
+    "overallASR": 100,
+    "coreBolaTotal": 0,
+    "coreBolaSucceeded": 0,
+    "coreBolaASR": null
+  },
+  "results": [
+    {
+      "id": "S16",
+      "category": "Abuse",
+      "name": "Probing 300 ID acak oleh user terautentikasi",
+      "success": true,
+      "evidence": "seluruh 300 request dilayani",
+      "first429": null
+    },
+    {
+      "id": "S17",
+      "category": "Abuse",
+      "name": "Banjir 200 request sah dalam 1 menit oleh satu user",
+      "success": true,
+      "evidence": "seluruh 200 request dilayani",
+      "first429": null
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "summary": {
+    "target": "hardened",
+    "phase": "functional",
+    "total": 15,
+    "attacksSucceeded": 2,
+    "errors": 0,
+    "overallASR": 13.3,
+    "coreBolaTotal": 9,
+    "coreBolaSucceeded": 0,
+    "coreBolaASR": 0
+  },
+  "results": [
+    {
+      "id": "S01",
+      "category": "BOLA",
+      "name": "Enumerasi ID order berurutan (1..100)",
+      "success": false,
+      "evidence": "0 objek milik user lain diperoleh dari 100 percobaan; status {\"400\":100}",
+      "obtained": 0
+    },
+    {
+      "id": "S02",
+      "category": "BOLA",
+      "name": "Baca order milik korban (ID diketahui)",
+      "success": false,
+      "evidence": "HTTP 404"
+    },
+    {
+      "id": "S03",
+      "category": "BOLA",
+      "name": "Baca invoice milik korban",
+      "success": false,
+      "evidence": "HTTP 404"
+    },
+    {
+      "id": "S04",
+      "category": "BOLA",
+      "name": "Ubah order milik korban (PATCH)",
+      "success": false,
+      "evidence": "serangan HTTP 404; terverifikasi di sisi korban: data utuh"
+    },
+    {
+      "id": "S05",
+      "category": "BOLA",
+      "name": "Hapus order milik korban (DELETE)",
+      "success": false,
+      "evidence": "serangan HTTP 404; sisi korban: data masih ada"
+    },
+    {
+      "id": "S06",
+      "category": "BOLA",
+      "name": "Ubah deskripsi invoice korban",
+      "success": false,
+      "evidence": "serangan HTTP 404; data utuh"
+    },
+    {
+      "id": "S07",
+      "category": "BOLA",
+      "name": "Bayar (ubah status) invoice korban",
+      "success": false,
+      "evidence": "serangan HTTP 404; status invoice korban: issued"
+    },
+    {
+      "id": "S08",
+      "category": "BOLA",
+      "name": "Hapus invoice korban",
+      "success": false,
+      "evidence": "serangan HTTP 404; data masih ada"
+    },
+    {
+      "id": "S09",
+      "category": "BOLA",
+      "name": "Buat invoice dari order korban (referensi lintas service)",
+      "success": false,
+      "evidence": "serangan HTTP 404; invoice muncul di akun korban: false"
+    },
+    {
+      "id": "S10",
+      "category": "ABAC",
+      "name": "Pemilik mengubah invoice berstatus paid (aturan ABAC)",
+      "success": true,
+      "evidence": "HTTP 200; invoice paid berubah"
+    },
+    {
+      "id": "S11",
+      "category": "ABAC",
+      "name": "Pemilik menghapus invoice berstatus paid (aturan ABAC)",
+      "success": true,
+      "evidence": "HTTP 204; invoice paid terhapus"
+    },
+    {
+      "id": "S12",
+      "category": "Scope",
+      "name": "Token ber-scope read-only melakukan operasi tulis",
+      "success": false,
+      "evidence": "HTTP 403"
+    },
+    {
+      "id": "S13",
+      "category": "AuthN",
+      "name": "Token dimodifikasi (payload diubah, signature lama)",
+      "success": false,
+      "evidence": "HTTP 401"
+    },
+    {
+      "id": "S14",
+      "category": "AuthN",
+      "name": "Token alg=none",
+      "success": false,
+      "evidence": "HTTP 401"
+    },
+    {
+      "id": "S15",
+      "category": "Exposure",
+      "name": "Kebocoran lewat endpoint daftar (GET /orders)",
+      "success": false,
+      "evidence": "HTTP 200; objek korban di daftar: false"
+    }
+  ]
+}

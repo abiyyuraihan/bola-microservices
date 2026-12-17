@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "target": "hardened",
+    "phase": "throttle",
+    "total": 2,
+    "attacksSucceeded": 0,
+    "errors": 0,
+    "overallASR": 0,
+    "coreBolaTotal": 0,
+    "coreBolaSucceeded": 0,
+    "coreBolaASR": null
+  },
+  "results": [
+    {
+      "id": "S16",
+      "category": "Abuse",
+      "name": "Probing 300 ID acak oleh user terautentikasi",
+      "success": false,
+      "evidence": "diblokir pada request ke-26",
+      "first429": 26
+    },
+    {
+      "id": "S17",
+      "category": "Abuse",
+      "name": "Banjir 200 request sah dalam 1 menit oleh satu user",
+      "success": false,
+      "evidence": "dibatasi pada request ke-121",
+      "first429": 121
+    }
+  ]
+}
